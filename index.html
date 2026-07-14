@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Luyện Tập Bài Đọc - World Walker</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background-color: #f4f6f9;
+            color: #333;
+            overflow: hidden;
+        }
+
+        header {
+            background-color: #2c3e50;
+            color: white;
+            padding: 15px 20px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            z-index: 10;
+        }
+
+        .container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .panel {
+            padding: 25px;
+            overflow-y: auto;
+            height: 100%;
+        }
+
+        #left-panel {
+            width: 50%;
+            background-color: #ffffff;
+            line-height: 1.6;
+            font-size: 1.1rem;
+            user-select: text;
+        }
+
+        #right-panel {
+            width: 50%;
+            background-color: #f8f9fa;
+            border-left: 1px solid #dee2e6;
+        }
+
+        .resizer {
+            width: 10px;
+            background: #e2e8f0;
+            cursor: col-resize;
+            z-index: 5;
+            transition: background 0.2s;
+        }
+
+        .resizer:hover, .resizer:active {
+            background: #cbd5e1;
+        }
+
+        .reading-title {
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: #1a365d;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+        }
+
+        .reading-text p {
+            margin-bottom: 15px;
+            text-align: justify;
+        }
+
+        .question-block {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+            border: 1px solid #e2e8f0;
+        }
+
+        .question-title {
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #2d3748;
+        }
+
+        .options-list {
+            list-style: none;
+            display: flex;
+            gap: 20px;
+        }
+
+        .option-item {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            padding: 6px 12px;
+            border-radius: 4px;
+            border: 1px solid #cbd5e1;
+            background: #fff;
+            transition: all 0.2s;
+        }
+
+        .option-item:hover {
+            background-color: #edf2f7;
+        }
+
+        .option-item input {
+            margin-right: 8px;
+            cursor: pointer;
+        }
+
+        .hl-yellow {
+            background-color: #ffeb3b;
+            cursor: pointer;
+            border-radius: 2px;
+        }
+        
+        .hl-yellow:hover {
+            background-color: #fbc02d;
+            text-decoration: line-through;
+        }
+
+        .tooltip-info {
+            background-color: #ebf8ff;
+            border-left: 4px solid #3182ce;
+            color: #2b6cb0;
+            padding: 10px;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+            border-radius: 4px;
+        }
+
+        /* Phần tổng hợp đáp án cuối bài */
+        .summary-box {
+            background: #fffdf5;
+            border: 2px dashed #ecc94b;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 30px;
+            margin-bottom: 40px;
+        }
+
+        .summary-title {
+            font-weight: bold;
+            color: #b7791f;
+            margin-bottom: 10px;
+        }
+
+        .result-string {
+            background: #edf2f7;
+            padding: 12px;
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 1.1rem;
+            font-weight: bold;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+            border: 1px solid #cbd5e1;
+            min-height: 45px;
+            display: flex;
+            align-items: center;
+        }
+
+        .action-btns {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            font-size: 0.95rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            border: none;
+            transition: background 0.2s;
+        }
+
+        .btn-update {
+            background-color: #4a5568;
+            color: white;
+        }
+
+        .btn-update:hover {
+            background-color: #2d3748;
+        }
+
+        .btn-copy {
+            background-color: #38a169;
+            color: white;
+        }
+
+        .btn-copy:hover {
+            background-color: #2f855a;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        Hệ Thống Luyện Đọc Tiếng Anh - Học Sinh Làm Bài
+    </header>
+
+    <div class="container">
+        <!-- BÊN TRÁI: BÀI ĐỌC -->
+        <div id="left-panel" class="panel">
+            <div class="tooltip-info">
+                💡 <b>Mẹo học tập:</b> Bôi đen để <b>Highlight</b>. Bấm vào vết màu vàng để <b>Xóa Highlight</b>. Kéo vạch ở giữa để giãn màn hình.
+            </div>
+            
+            <div class="reading-title">World walker</div>
+            
+            <div class="reading-text" id="reading-content">
+                <p>Right now, somewhere in the world, Tom Turcich is walking. He started his hike in April 2015 and is still going. His intention is to to walk across every continent in the world.</p>
+                
+                <p>Tom made the decision to travel the world after one of his close friends died at the age of 17. The tragedy encouraged Tom to make the most of his own life. He spent the next few years completing college and working to save money, and in 2015, he finally quit his job, packed a few belongings and set off on foot from his home in New Jersey, USA.</p>
+                
+                <p>He took a route south through the USA and Central America and down the west coast of South America. After that, he travelled to Antarctica and Europe aboard a ship, and he is currently walking across North Africa. From there, he’ll hike east through Asia and Australia. Then he plans to fly to the west coast of the USA and cross that on foot, back towards his final destination, his home in New Jersey.</p>
+                
+                <p>Tom isn’t walking alone. He picked up a dog called Savannah from an animal shelter in Texas. At first, he thought it would be useful to have a dog protecting him, but the two soon became perfect travel companions. He thought he would have trouble crossing borders with the dog, but he acquired a certificate proving that it was free of disease and since then the process has been surprisingly simple.</p>
+                
+                <p>Turcich usually walks about 38 kilometres a day, burning 5000 calories daily. He has encountered a number of difficulties on the way, such as walking across the mountains and volcanoes of Guatemala. They were so steep that he could only manage about 10 miles a day. He carries just a tent, a sleeping bag and a few basic supplies, all of which he pushes in a baby stroller, as he found that it requires less effort than carrying a backpack.</p>
+                
+                <p>When he first started out, his legs ached at the end of the day. But he is now used to the exercise, although he makes sure to spend time at the end of the day stretching his legs. He had worn out several pairs of hiking boots already, each pair lasting about 800 kilometres. Tom has an arrangement with a friend in the States who mails him new pairs of sneakers whenever he needs them.</p>
+                
+                <p>He has had some great experiences along the way and is always surprised by the generosity and hospitality of strangers, who frequently welcome him into their homes. However, few of them believe him when he tells them that he has walked to South America on foot, assuming that he has made a mistake speaking Spanish. But eventually, they accept his story and are extremely impressed.</p>
+                
+                <p>Tom keeps a blog where he documents his travels and posts wonderful photographs that he has taken along the way. He had never been interested in photography before he started his trek but now loves the art form. He hopes that after returning to the USA, he will be able to work as a travel writer or photographer.</p>
+            </div>
+        </div>
+
+        <!-- THANH KÉO CO GIÃN -->
+        <div class="resizer" id="dragMe"></div>
+
+        <!-- BÊN PHẢI: CÂU HỎI (TRUE / FALSE) -->
+        <div id="right-panel" class="panel">
+            <div style="margin-bottom: 20px; font-style: italic; color: #666;">
+                Read the text and decide if the sentences are True or False.
+            </div>
+            
+            <form id="quiz-form">
+                
+                <!-- Câu 1 -->
+                <div class="question-block">
+                    <div class="question-title">1. Tom set off on his journey right after his friend died.</div>
+                    <div class="options-list">
+                        <label class="option-item"><input type="radio" name="q1" value="True"> True</label>
+                        <label class="option-item"><input type="radio" name="q1" value="False"> False</label>
+                    </div>
+                </div>
+
+                <!-- Câu 2 -->
+                <div class="question-block">
+                    <div class="question-title">2. Tom has already walked across South America and Europe.</div>
+                    <div class="options-list">
+                        <label class="option-item"><input type="radio" name="q2" value="True"> True</label>
+                        <label class="option-item"><input type="radio" name="q2" value="False"> False</label>
+                    </div>
+                </div>
+
+                <!-- Câu 3 -->
+                <div class="question-block">
+                    <div class="question-title">3. He took with him a dog that he'd had for years.</div>
+                    <div class="options-list">
+                        <label class="option-item"><input type="radio" name="q3" value="True"> True</label>
+                        <label class="option-item"><input type="radio" name="q3" value="False"> False</label>
+                    </div>
+                </div>
+
+                <!-- Câu 4 -->
+                <div class="question-block">
+                    <div class="question-title">4. In Guatemala, he had to slow down his pace.</div>
+                    <div class="options-list">
+                        <label class="option-item"><input type="radio" name="q4" value="True"> True</label>
+                        <label class="option-item"><input type="radio" name="q4" value="False"> False</label>
+                    </div>
+                </div>
+
+                <!-- Câu 5 -->
+                <div class="question-block">
+                    <div class="question-title">5. He thinks a baby stroller is more convenient than a backpack.</div>
+                    <div class="options-list">
+                        <label class="option-item"><input type="radio" name="q5" value="True"> True</label>
+                        <label class="option-item"><input type="radio" name="q5" value="False"> False</label>
+                    </div>
+                </div>
+
+                <!-- Câu 6 -->
+                <div class="question-block">
+                    <div class="question-title">6. He used to have to stretch every day, but he no longer needs to.</div>
+                    <div class="options-list">
+                        <label class="option-item"><input type="radio" name="q6" value="True"> True</label>
+                        <label class="option-item"><input type="radio" name="q6" value="False"> False</label>
+                    </div>
+                </div>
+
+                <!-- Câu 7 -->
+                <div class="question-block">
+                    <div class="question-title">7. He buys new shoes or boots locally whenever he wears out a pair.</div>
+                    <div class="options-list">
+                        <label class="option-item"><input type="radio" name="q7" value="True"> True</label>
+                        <label class="option-item"><input type="radio" name="q7" value="False"> False</label>
+                    </div>
+                </div>
+
+                <!-- Câu 8 -->
+                <div class="question-block">
+                    <div class="question-title">8. Tom often made mistakes communicating with local people in Spanish.</div>
+                    <div class="options-list">
+                        <label class="option-item"><input type="radio" name="q8" value="True"> True</label>
+                        <label class="option-item"><input type="radio" name="q8" value="False"> False</label>
+                    </div>
+                </div>
+
+                <!-- Câu 9 -->
+                <div class="question-block">
+                    <div class="question-title">9. He didn't use to be into photography, but now he loves it.</div>
+                    <div class="options-list">
+                        <label class="option-item"><input type="radio" name="q9" value="True"> True</label>
+                        <label class="option-item"><input type="radio" name="q9" value="False"> False</label>
+                    </div>
+                </div>
+
+                <!-- PHẦN TỔNG HỢP GỬI GIÁO VIÊN -->
+                <div class="summary-box">
+                    <div class="summary-title">📝 KHU VỰC TỔNG HỢP BÀI LÀM:</div>
+                    <p style="font-size: 0.9rem; margin-bottom: 10px; color: #555;">Bấm nút "Cập nhật đáp án" để xuất chuỗi kết quả, sau đó bấm "Copy kết quả" để gửi cho giáo viên.</p>
+                    <div class="result-string" id="text-result">Chưa có đáp án nào được chọn...</div>
+                    <div class="action-btns">
+                        <button type="button" class="btn btn-update" onclick="generateSummary()">Cập nhật đáp án</button>
+                        <button type="button" class="btn btn-copy" onclick="copyResults()">Copy kết quả</button>
+                    </div>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // 1. Chia đôi màn hình di động
+        const resizer = document.getElementById('dragMe');
+        const leftSide = document.getElementById('left-panel');
+        const rightSide = document.getElementById('right-panel');
+
+        let x = 0; let leftWidth = 0;
+        const mouseDownHandler = function (e) {
+            x = e.clientX;
+            leftWidth = leftSide.getBoundingClientRect().width;
+            document.addEventListener('mousemove', mouseMoveHandler);
+            document.addEventListener('mouseup', mouseUpHandler);
+        };
+        const mouseMoveHandler = function (e) {
+            const dx = e.clientX - x;
+            const containerWidth = resizer.parentNode.getBoundingClientRect().width;
+            const newLeftWidth = ((leftWidth + dx) / containerWidth) * 100;
+            if (newLeftWidth > 15 && newLeftWidth < 85) {
+                leftSide.style.width = `${newLeftWidth}%`;
+                rightSide.style.width = `${100 - newLeftWidth}%`;
+            }
+        };
+        const mouseUpHandler = function () {
+            document.removeEventListener('mousemove', mouseMoveHandler);
+            document.removeEventListener('mouseup', mouseUpHandler);
+        };
+        resizer.addEventListener('mousedown', mouseDownHandler);
+
+        // 2. Chức năng Highlight văn bản
+        const readingContent = document.getElementById('reading-content');
+        readingContent.addEventListener('mouseup', function() {
+            const selection = window.getSelection();
+            if (!selection.isCollapsed && selection.rangeCount > 0) {
+                const range = selection.getRangeAt(0);
+                if (readingContent.contains(range.commonAncestorContainer)) {
+                    const span = document.createElement('span');
+                    span.className = 'hl-yellow';
+                    span.title = 'Bấm để xóa';
+                    try { range.surroundContents(span); } catch (e) {}
+                }
+                selection.removeAllRanges();
+            }
+        });
+
+        // Xóa Highlight khi bấm vào
+        readingContent.addEventListener('click', function(e) {
+            if (e.target.classList.contains('hl-yellow')) {
+                const span = e.target;
+                const textNode = document.createTextNode(span.textContent);
+                span.parentNode.replaceChild(textNode, span);
+                readingContent.normalize();
+            }
+        });
+
+        // 3. Hàm tạo chuỗi tổng hợp kết quả (ví dụ: 1True 2False 3True...)
+        function generateSummary() {
+            const form = document.getElementById('quiz-form');
+            const formData = new FormData(form);
+            let resultArr = [];
+
+            for (let i = 1; i <= 9; i++) {
+                let ans = formData.get('q' + i);
+                if (!ans) ans = '_'; // Nếu chưa chọn thì để dấu gạch trống
+                resultArr.push(`${i}${ans}`);
+            }
+
+            const resultText = resultArr.join('  ');
+            document.getElementById('text-result').innerText = resultText;
+            return resultText;
+        }
+
+        // 4. Hàm sao chép nhanh chuỗi kết quả vào khay nhớ tạm
+        function copyResults() {
+            const resultText = generateSummary();
+            
+            // Sao chép vào clipboard
+            navigator.clipboard.writeText(resultText).then(() => {
+                alert("Đã copy chuỗi đáp án thành công! Bạn hãy dán (Paste) gửi cho giáo viên qua Zalo/Messenger nhé.");
+            }).catch(err => {
+                alert("Lỗi sao chép tự động, vui lòng tự bôi đen dòng chữ xám để copy.");
+            });
+        }
+    </script>
+</body>
+</html>
